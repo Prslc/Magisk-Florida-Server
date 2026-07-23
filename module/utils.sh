@@ -4,7 +4,7 @@ MODDIR=${0%/*}
 PROP_FILE="$MODDIR/module.prop"
 EXECUTABLE="$MODDIR/bin/florida-server"
 PID_FILE="$MODDIR/florida.pid"
-BASE_DESC="Florida Server — on-device dynamic instrumentation"
+BASE_DESC="Florida dynamic instrumentation server"
 
 get_prop() {
     local key="$1"
@@ -30,7 +30,7 @@ get_pid() {
 update_status() {
     local status="$1"
     if [ -f "$PROP_FILE" ]; then
-        sed "s/^description=.*/description=[ $status ] $BASE_DESC/" "$PROP_FILE" > "${PROP_FILE}.tmp" \
+        sed "s/^description=.*/description=[$status] $BASE_DESC/" "$PROP_FILE" > "${PROP_FILE}.tmp" \
             && mv "${PROP_FILE}.tmp" "$PROP_FILE"
     fi
 }
@@ -38,12 +38,12 @@ update_status() {
 start_server() {
     local pid
     if pid=$(get_pid); then
-        update_status "Running (PID: $pid)"
+        update_status "Running"
         return 0
     fi
 
     if [ ! -f "$EXECUTABLE" ]; then
-        update_status "Error: Binary missing"
+        update_status "No binary"
         return 1
     fi
 
@@ -61,19 +61,19 @@ start_server() {
         waited=$((waited + 1))
         if ! kill -0 "$new_pid" 2>/dev/null; then
             rm -f "$PID_FILE"
-            update_status "Failed to start"
+            update_status "Died"
             return 1
         fi
     done
 
-    update_status "Running (PID: $new_pid)"
+    update_status "Running"
     return 0
 }
 
 stop_server() {
     local pid
     if ! pid=$(get_pid); then
-        update_status "Not running"
+        update_status "Idle"
         return 0
     fi
 
@@ -85,7 +85,7 @@ stop_server() {
         waited=$((waited + 1))
         if ! kill -0 "$pid" 2>/dev/null; then
             rm -f "$PID_FILE"
-            update_status "Stopped"
+            update_status "Idle"
             return 0
         fi
     done
@@ -93,6 +93,6 @@ stop_server() {
     kill -9 "$pid" 2>/dev/null
     sleep 1
     rm -f "$PID_FILE"
-    update_status "Stopped"
+    update_status "Idle"
     return 0
 }

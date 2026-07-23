@@ -3,5 +3,5 @@ name=Magisk Florida Server
 version=${TAG}
 versionCode=${VERSION_CODE}
 author=Prslc
-description=Florida Server — on-device dynamic instrumentation
+description=Florida dynamic instrumentation server
 port=27042
