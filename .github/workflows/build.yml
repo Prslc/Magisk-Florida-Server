@@ -1,0 +1,101 @@
+name: Build and Release Module
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+      - '.gitignore'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch upstream release tag
+        id: fetch_tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          LATEST_TAG=$(gh api repos/Prslc/Florida/releases/latest --jq '.tag_name')
+          CURRENT_TAG=$(gh api repos/${{ github.repository }}/releases/latest --jq '.tag_name' 2>/dev/null || echo "")
+          
+          echo "LATEST_TAG=${LATEST_TAG}" >> $GITHUB_ENV
+          
+          if [ "$LATEST_TAG" != "$CURRENT_TAG" ] && [ "$LATEST_TAG" != "null" ]; then
+            echo "should_release=true" >> $GITHUB_OUTPUT
+          else
+            echo "should_release=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Download and extract Florida binaries
+        if: steps.fetch_tag.outputs.should_release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p temp_bin module/bin
+          TAG="${{ env.LATEST_TAG }}"
+          
+          gh release download "$TAG" --repo Prslc/Florida --pattern "florida-server-*" --dir temp_bin/
+          
+          for gz in temp_bin/*.gz; do
+            [ -f "$gz" ] || continue
+            gzip -d "$gz"
+          done
+          
+          mv temp_bin/florida-server-*-android-arm module/bin/florida-arm 2>/dev/null || true
+          mv temp_bin/florida-server-*-android-arm64 module/bin/florida-arm64 2>/dev/null || true
+          mv temp_bin/florida-server-*-android-x86 module/bin/florida-x86 2>/dev/null || true
+          mv temp_bin/florida-server-*-android-x86_64 module/bin/florida-x64 2>/dev/null || true
+          
+          chmod +x module/bin/*
+
+      - name: Update module.prop metadata
+        if: steps.fetch_tag.outputs.should_release == 'true'
+        run: |
+          TAG="${{ env.LATEST_TAG }}"
+          VERSION_CODE=$(echo "$TAG" | tr -d '.')
+          
+          sed -i "s/^version=.*/version=${TAG}/g" module/module.prop
+          sed -i "s/^versionCode=.*/versionCode=${VERSION_CODE}/g" module/module.prop
+
+      - name: Pack Architecture-Specific Module ZIPs
+        if: steps.fetch_tag.outputs.should_release == 'true'
+        run: |
+          TAG="${{ env.LATEST_TAG }}"
+          cp -r module module_base
+
+          for arch in arm arm64 x86 x64; do
+            if [ -f "module_base/bin/florida-$arch" ]; then
+              rm -rf module_working
+              cp -r module_base module_working
+
+              # Keep only the matching arch binary; customize.sh picks it up
+              rm -rf module_working/bin/*
+              cp "module_base/bin/florida-$arch" "module_working/bin/florida-$arch"
+
+              cd module_working
+              zip -r "../Magisk-Florida-Server-${TAG}-${arch}.zip" ./*
+              cd ..
+            fi
+          done
+
+      - name: Create GitHub Release using gh CLI
+        if: steps.fetch_tag.outputs.should_release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ env.LATEST_TAG }}"
+          
+          gh release create "$TAG" Magisk-Florida-Server-*.zip \
+            --title "Magisk Florida Server ${TAG}" \
+            --notes "Automated release powered by Florida Server ${TAG}" \
+            --clobber
