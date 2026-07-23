@@ -25,16 +25,19 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -eo pipefail
+
           LATEST_TAG=$(gh api repos/Prslc/Florida/releases/latest --jq '.tag_name')
-          CURRENT_TAG=$(gh api repos/${{ github.repository }}/releases/latest --jq '.tag_name' 2>/dev/null || echo "")
-          
-          echo "LATEST_TAG=${LATEST_TAG}" >> $GITHUB_ENV
-          
-          if [ "$LATEST_TAG" != "$CURRENT_TAG" ] && [ "$LATEST_TAG" != "null" ]; then
-            echo "should_release=true" >> $GITHUB_OUTPUT
-          else
+          echo "upstream LATEST_TAG=${LATEST_TAG}"
+
+          if [ -z "$LATEST_TAG" ] || [ "$LATEST_TAG" = "null" ]; then
+            echo "No valid upstream Florida release found, aborting."
             echo "should_release=false" >> $GITHUB_OUTPUT
+            exit 0
           fi
+
+          echo "LATEST_TAG=${LATEST_TAG}" >> $GITHUB_ENV
+          echo "should_release=true" >> $GITHUB_OUTPUT
 
       - name: Download and extract Florida binaries
         if: steps.fetch_tag.outputs.should_release == 'true'
