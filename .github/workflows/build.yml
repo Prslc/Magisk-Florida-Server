@@ -94,8 +94,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ env.LATEST_TAG }}"
-          
+
+          # Delete existing release + tag if present (gh no longer supports --clobber)
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+
           gh release create "$TAG" Magisk-Florida-Server-*.zip \
             --title "Magisk Florida Server ${TAG}" \
-            --notes "Automated release powered by Florida Server ${TAG}" \
-            --clobber
+            --notes "Automated release powered by Florida Server ${TAG}"
