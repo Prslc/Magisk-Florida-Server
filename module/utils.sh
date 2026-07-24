@@ -14,6 +14,15 @@ get_prop() {
     echo "${value:-$default}"
 }
 
+# Check /proc/net/tcp for a LISTEN socket on the given port.
+# Returns 0 (port is in use) or 1 (free).
+port_in_use() {
+    local port="$1"
+    local hex_port
+    hex_port=$(printf '%04X' "$port")
+    grep -qE "[0-9A-F]{8}:${hex_port} [0-9A-F]{8}:[0-9A-F]{4} 0A " /proc/net/tcp /proc/net/tcp6 2>/dev/null
+}
+
 get_pid() {
     if [ -f "$PID_FILE" ]; then
         local pid
@@ -49,6 +58,11 @@ start_server() {
 
     local port
     port=$(get_prop "port" "27042")
+
+    if port_in_use "$port"; then
+        update_status "Port $port in use"
+        return 1
+    fi
 
     chmod 755 "$EXECUTABLE"
     nohup "$EXECUTABLE" -l "0.0.0.0:${port}" > "$MODDIR/florida.log" 2>&1 &

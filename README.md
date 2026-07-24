@@ -30,7 +30,7 @@ Magisk Florida Server is a Magisk module that runs [Florida](https://github.com/
 
 ## Notes
 
-- The server binds to **`0.0.0.0:27042`** by default. Change the `port` value in `module.prop` and reboot to use a different port.
+- The server binds to **`0.0.0.0:27042`** by default. It is strongly recommended to change `port` in `module.prop` to a non-standard value — the default Frida port is well-known and commonly scanned by anti-tampering solutions.
 - Use at your own risk — exposing a remote debugging interface on a device can be a security concern. Consider binding to `127.0.0.1` if local-only access is sufficient.
 
 ## Credit
