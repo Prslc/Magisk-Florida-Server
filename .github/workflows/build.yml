@@ -81,9 +81,9 @@ jobs:
               rm -rf module_working
               cp -r module_base module_working
 
-              # Keep only the matching arch binary; customize.sh picks it up
+              # Rename to universal binary name so customize.sh doesn't need to
               rm -rf module_working/bin/*
-              cp "module_base/bin/florida-$arch" "module_working/bin/florida-$arch"
+              cp "module_base/bin/florida-$arch" "module_working/bin/florida-server"
 
               cd module_working
               zip -r "../Magisk-Florida-Server-${TAG}-${arch}.zip" ./*
