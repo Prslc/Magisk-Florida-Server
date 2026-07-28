@@ -18,7 +18,7 @@ Magisk Florida Server is a Magisk module that runs [Florida](https://github.com/
 ## Getting Started
 
 1. **Download the latest release** from the [Releases](https://github.com/Prslc/Magisk-Florida-Server/releases) page — pick the ZIP matching your device's architecture.
-2. **Install via Magisk** (Kitsune Mask / APatch may also work).
+2. **Install via Magisk** (KernelSU / APatch may also work).
 3. **Reboot** — Florida Server starts automatically after boot.
 
 ## Features
