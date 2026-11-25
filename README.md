@@ -6,7 +6,7 @@
 
 ## Overview
 
-Magisk Florida Server is a Magisk module that runs [Florida](https://github.com/Prslc/Florida) — a modified version of [Frida](https://github.com/frida/frida) designed to be more undetectable — as a persistent background service on rooted Android devices. It starts automatically on boot and integrates with Magisk's status display and action button for easy control.
+Magisk Florida Server is a Magisk module that runs [Florida](https://github.com/Prslc/Florida) — a modified version of [Frida](https://github.com/frida/frida) designed to be more undetectable — on rooted Android devices. The server does **not** start on boot; you control it with Magisk's action button, and the module description shows its real state.
 
 ## Supported Architectures
 
@@ -19,12 +19,13 @@ Magisk Florida Server is a Magisk module that runs [Florida](https://github.com/
 
 1. **Download the latest release** from the [Releases](https://github.com/Prslc/Magisk-Florida-Server/releases) page — pick the ZIP matching your device's architecture.
 2. **Install via Magisk** (KernelSU / APatch may also work).
-3. **Reboot** — Florida Server starts automatically after boot.
+3. **Start manually** — open the Magisk Manager module list and tap **Action** to start the server. The same button stops it again.
 
 ## Features
 
-- **Auto-start on boot** — Florida Server starts automatically in the background after device boot.
-- **One-tap toggle** — start or stop the server anytime from the Magisk Manager module list; live status is shown in the module description.
+- **No auto-start** — the server only runs after you start it, and a reboot leaves it stopped.
+- **One-tap toggle** — start or stop the server anytime from the Magisk Manager module list.
+- **Accurate status** — the module description is derived from the live process and listening socket, and is refreshed on boot and on every toggle.
 - **Architecture auto-detection** — the installer picks the correct binary for your device's CPU automatically.
 - **Configurable listen port** — change the bind address and port via `module.prop`.
 

@@ -1,10 +1,9 @@
 #!/system/bin/sh
 MODDIR=${0%/*}
 
-# Wait for full boot completion before starting
-resetprop -w sys.boot_completed 0
-
+# The server is NOT started automatically on boot. Only refresh the module
+# description so it shows the real state instead of the last manual toggle.
 if [ -f "$MODDIR/utils.sh" ]; then
     . "$MODDIR/utils.sh"
-    start_server
+    update_status "$(get_status)"
 fi
